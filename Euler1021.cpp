@@ -59,10 +59,14 @@ struct Branch {
     bool started = false;
 };
 
-void* evaluate_branch(void* argument) {
+// pthread_create takes a pointer to a function with C language linkage. The braced form keeps the
+// definition static, so the anonymous namespace still hides it; extern "C" static is ill-formed.
+extern "C" {
+static void* evaluate_branch(void* argument) {
     auto& branch = *static_cast<Branch*>(argument);
     branch.sum = sum_from(branch.value, 3, branch.prime_limit);
     return nullptr;
+}
 }
 
 i64 distinct_sum(i64 numerator, i64 denominator = 1, i64 prime_limit = NO_PRIME_LIMIT) {
@@ -78,7 +82,8 @@ i64 distinct_sum(i64 numerator, i64 denominator = 1, i64 prime_limit = NO_PRIME_
         }
     };
     // At 2 the only defined local factors are 1 and 4. Odd primes cannot clear a factor of 2.
-    split_at_three(4 * numerator / denominator);
+    // The denominator divides 4, so dividing it into the 4 first is exact and cannot overflow early.
+    if (prime_limit >= 2) split_at_three(numerator * (4 / denominator));
     if (numerator % denominator == 0) split_at_three(numerator / denominator);
 
     for (auto& branch : branches) {

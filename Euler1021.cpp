@@ -26,6 +26,8 @@ bool is_prime(i64 n) {
 
 i64 sum_from(i64 value, i64 last_prime, i64 prime_limit) {
     // The largest prime where two choices differ has different valuations in their products.
+    // No prime beyond the limit is admitted, so there the value is already the whole sum.
+    if (prime_limit <= last_prime) return value;
     i64 sum = value;
     const auto add_single_power = [&](i64 divisor) {
         const i64 p = divisor + 2;
